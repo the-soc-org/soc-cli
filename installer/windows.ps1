@@ -1,6 +1,7 @@
 # SoC CLI installer for Windows.
-#   install   - adds the repository folder to the current user's PATH
-#   uninstall - removes it again
+#   install   - adds the repository folder to the current user's PATH and saves
+#               the location of Git Bash in SOC_BASH (asks for it if not found)
+#   uninstall - removes both again
 # No administrator rights are needed: only HKCU\Environment is changed.
 param(
     [Parameter(Mandatory = $true)]
@@ -45,11 +46,29 @@ if ($Action -eq 'install') {
         exit 1
     }
 
-    $bash = & (Join-Path $PSScriptRoot 'find-bash.ps1')
+    $findBash = Join-Path $PSScriptRoot 'find-bash.ps1'
+    $bash = & $findBash
     if (-not $bash) {
-        Write-Host '[error] Git Bash was not found.' -ForegroundColor Red
-        Write-Host 'Install Git for Windows (https://gitforwindows.org/) and run this installer again.'
-        exit 1
+        Write-Host '[warning] Git Bash was not found automatically.' -ForegroundColor Yellow
+        Write-Host 'If Git for Windows is installed, choose its folder in the window that opens'
+        Write-Host '(the folder that contains git-bash.exe, e.g. C:\Program Files\Git).'
+        Add-Type -AssemblyName System.Windows.Forms
+        $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+        $dialog.Description = 'SoC CLI: choose the Git for Windows folder (the one with git-bash.exe)'
+        $dialog.ShowNewFolderButton = $false
+        while (-not $bash -and $dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            # Accept the Git folder itself, or its bin / usr\bin subfolder.
+            $picked = $dialog.SelectedPath
+            foreach ($root in $picked, (Split-Path $picked), (Split-Path (Split-Path $picked))) {
+                if (-not $bash -and $root) { $bash = & $findBash -GitRoot $root }
+            }
+            if (-not $bash) { Write-Host "[warning] No bash.exe in $picked - try again or cancel." -ForegroundColor Yellow }
+        }
+        if (-not $bash) {
+            Write-Host '[error] Git Bash was not found.' -ForegroundColor Red
+            Write-Host 'Install Git for Windows (https://gitforwindows.org/) and run this installer again.'
+            exit 1
+        }
     }
     Write-Host "[ok] Git Bash: $bash"
 
@@ -75,7 +94,10 @@ try {
             Set-UserPath $key (@($others) + $repo)
             Write-Host '[ok] Folder added to your PATH.'
         }
+        # soc.cmd reads this first, so it does not have to search for Git Bash on every run.
+        $key.SetValue('SOC_BASH', $bash, [Microsoft.Win32.RegistryValueKind]::String)
     } else {
+        if ($key.GetValueNames() -contains 'SOC_BASH') { $key.DeleteValue('SOC_BASH') }
         if ($present) {
             Set-UserPath $key $others
             Write-Host '[ok] Folder removed from your PATH.'
