@@ -62,27 +62,50 @@ found on [soc-datacience](https://the-soc-org.github.io/soc-datascience/) websit
    gh auth login --scopes admin:org,delete_repo,project
    ```
 
-6. **Install [SoC CLI](https://github.com/the-soc-org/gh-soc)**:
+6. **Install SoC CLI** (choose one):
 
+   **Option A — standalone `soc` command (recommended):**
+   - Download (Code → Download ZIP, then extract) or clone this repository to any folder.
+   - **Windows:** make sure Git for Windows from step 4 is installed (it provides Git Bash,
+     which runs `soc`), then double-click `installer\install.bat`. No administrator rights are needed. If Windows SmartScreen
+     warns about the file, choose *More info → Run anyway*.
+   - **Linux/macOS:** in a terminal, inside the downloaded folder, run:
+     ```shell
+     bash installer/install.sh
+     ```
+   - Open a **new** terminal and run `soc init`. On Windows, `soc` works in cmd, PowerShell
+     and Git Bash. VS Code's built-in terminal sees the change only after VS Code is restarted.
+
+   To uninstall, double-click `installer\uninstall.bat` (Windows) or run
+   `bash installer/uninstall.sh` (Linux/macOS), then delete the folder.
+
+   > ⚠️ **Important:** Do not move or delete the folder after installation, because `PATH`
+   > points to it. If you move it, run the installer again from the new location.
+
+   **Option B — as a GitHub CLI extension:**
    ```shell
    gh extension install the-soc-org/gh-soc
    ```
+   Then use `gh soc <command>` instead of `soc <command>`.
+
+   Both options require `gh` (step 5) and [jq](https://jqlang.org/download/): every `soc`
+   command uses them to talk to GitHub. The Option A installer warns if either is missing.
 
 7. **Install [Logus](https://github.com/the-soc-org/Logus)**
    - This app is used to record the times of submitting assignments and reviews to which students
 	 have been assigned.
-   - Note: Installation of this app is required only for the `gh soc log` command; other commands will
+   - Note: Installation of this app is required only for the `soc log` command; other commands will
      function without it.
 
 ## Main Commands (illustrated with examples from a Data Science course)
 
-**Quick reference / cheatsheet:** A compact overview of all `gh soc` commands is available as an SVG
+**Quick reference / cheatsheet:** A compact overview of all `soc` commands is available as an SVG
 file. [View/download it here](gh_soc_cheatsheet.svg)
 
 1. **Initialize the course locally in a folder of your choice.**
 
    ```shell
-   gh soc init
+   soc init
    ```
 
    The `init` command creates configuration files `user_config.sh`, `source_config.sh`,
@@ -110,13 +133,13 @@ file. [View/download it here](gh_soc_cheatsheet.svg)
    is ready to run.
 
    ```shell
-   gh soc precheck
+   soc precheck
    ```
 
 2. **Synchronize the course with the source repositories.**
 
    ```shell
-   gh soc sync
+   soc sync
    ```
 
    This command creates a [GitHub
@@ -133,13 +156,13 @@ file. [View/download it here](gh_soc_cheatsheet.svg)
    and all the repositories forked from that source .
 
    ```shell
-   gh soc unsync
+   soc unsync
    ```
 
 3. **Open the course**
 
    ```shell
-   gh soc open
+   soc open
    ```
 
    Opening a course involves, in addition to making some necessary organizational settings, creating
@@ -155,7 +178,7 @@ file. [View/download it here](gh_soc_cheatsheet.svg)
    At any time you can close your course.
 
    ```shell
-   gh soc close
+   soc close
    ```
 
    The `close` command concludes a course by archiving project data and optionally deleting the
@@ -168,7 +191,7 @@ file. [View/download it here](gh_soc_cheatsheet.svg)
    Sends invitations to students using the email addresses listed in the `emails.txt` file
 
    ```shell
-   gh soc invite
+   soc invite
    ```
 
    The command below deletes the invitations for students based on the email
@@ -177,25 +200,25 @@ file. [View/download it here](gh_soc_cheatsheet.svg)
    `emails.txt` file.
 
    ```shell
-   gh soc disinvite
+   soc disinvite
    ```
 
 5. **Run your course by assigning tasks to your team one at a time.**
 
    ```shell
-   gh soc assign <repository name> # e.g. gh soc assign soc-datascience-hello
+   soc assign <repository name> # e.g. soc assign soc-datascience-hello
    ```
 
    At any time, you can unassign the repository from your team.
 
    ```shell
-   gh soc unassign <repository name>
+   soc unassign <repository name>
    ```
 
    Moreover, you can save the current state of your team's progress.
 
    ```shell
-   gh soc log
+   soc log
    ```
 
    The `log` commnad captures and logs the current state of a specified GitHub project
@@ -205,14 +228,14 @@ file. [View/download it here](gh_soc_cheatsheet.svg)
    already added to your team.
 
    ```shell
-   gh soc status
+   soc status
    ```
 
 6. **If you no longer need the SoC, you can delete it, which entails deleting
    your GitHub organization.**
 
    ```shell
-   gh soc delete
+   soc delete
    ```
 
 ## References

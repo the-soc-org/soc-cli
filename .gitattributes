@@ -1,0 +1,12 @@
+# Bash scripts must keep LF line endings, even on Windows with core.autocrlf=true;
+# with CRLF, bash fails with "$'\r': command not found".
+* text=auto
+soc text eol=lf
+gh-soc text eol=lf
+soc-* text eol=lf
+*.sh text eol=lf
+
+# Windows scripts use CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
